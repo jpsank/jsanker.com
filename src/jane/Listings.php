@@ -1,0 +1,111 @@
+<?php
+declare(strict_types=1);
+
+namespace Jane;
+
+/**
+ * Links sheet items to their Marketplace listings by title, so Jane doesn't have to paste links into the sheet.
+ *
+ * The listings come from data/jane/listings.json (made by scripts/jane-listings.py from a saved copy of her
+ * profile). Titles are compared as sets of words, ignoring filler like "NIB", "Pair" or "- LuxuryFurnitureResale".
+ * A match must be close, and sizes and model numbers must not disagree (a 12" bowl is not the 15" one), because a
+ * card that opens the wrong listing is worse than one that opens her profile.
+ */
+final class Listings
+{
+    private const MIN_SCORE = 0.7;
+    private const FILLER = ['pair', 'new', 'nib', 'nwt', 'luxuryfurnitureresale', 'christmas', 'is', 'coming', 'the',
+        'and', 'with', 'w', 'of', 'a', 'rare', 'discontinued', 'for', 'in', 'by', 'set', 'brand'];
+
+    /** @param list<array<string, mixed>> $items  items without a link of their own get the best listing's link */
+    public static function attach(array $items): array
+    {
+        $listings = self::load();
+        if (!$listings) {
+            return $items;
+        }
+        $used = [];
+        foreach ($items as &$it) {
+            if ($it['link'] !== '') {
+                continue;
+            }
+            $words = self::words($it['title']);
+            $best = null;
+            foreach ($listings as $l) {
+                $s = self::score($words, $l['words']);
+                // On a tie (two identical rugs listed twice), prefer a listing no other card has taken yet.
+                if ($s >= self::MIN_SCORE && ($best === null || $s > $best[0]
+                        || ($s === $best[0] && ($used[$l['id']] ?? 0) < ($used[$best[1]] ?? 0)))) {
+                    $best = [$s, $l['id']];
+                }
+            }
+            if ($best !== null) {
+                $it['link'] = 'https://www.facebook.com/marketplace/item/' . $best[1] . '/';
+                $used[$best[1]] = ($used[$best[1]] ?? 0) + 1;
+            }
+        }
+        return $items;
+    }
+
+    /** @return list<array{id: string, words: list<string>}> */
+    private static function load(): array
+    {
+        static $cache = null;
+        if ($cache === null) {
+            $file = APP_ROOT . '/data/jane/listings.json';
+            $raw = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+            $cache = [];
+            foreach (is_array($raw) ? $raw : [] as $l) {
+                if (preg_match('/^\d{6,20}$/', (string) ($l['id'] ?? '')) && !empty($l['title'])) {
+                    $cache[] = ['id' => (string) $l['id'], 'words' => self::words((string) $l['title'])];
+                }
+            }
+        }
+        return $cache;
+    }
+
+    /** Her shorthand, spelled out: folder names say "PB" and "Anthro" where the sheet says the full brand. */
+    private const SHORTHAND = ['pb' => ['pottery', 'barn'], 'anthro' => ['anthropologie'], 'ws' => ['william', 'sonoma']];
+
+    /**
+     * A title as a set of words: lower case, singular, shorthand spelled out, filler dropped.
+     * @return list<string>
+     */
+    public static function words(string $title): array
+    {
+        // Asides in parentheses ("($698 x 4 = $2,792)") are her notes, not part of the name.
+        $t = str_replace('restoration hardware', 'rh', strtolower(preg_replace('/\([^)]*\)/', ' ', $title)));
+        preg_match_all('/[a-z0-9]+/', $t, $m);
+        $out = [];
+        foreach ($m[0] as $w) {
+            if (strlen($w) > 3 && str_ends_with($w, 's') && !ctype_digit($w)) {
+                $w = substr($w, 0, -1); // chairs -> chair
+            }
+            foreach (self::SHORTHAND[$w] ?? [$w] as $x) {
+                if (!in_array($x, self::FILLER, true)) {
+                    $out[$x] = true;
+                }
+            }
+        }
+        return array_map('strval', array_keys($out)); // PHP turns keys like "12" into ints
+    }
+
+    /** 0..1: how much the two titles share; 0 when both name numbers and each has one the other lacks. */
+    private static function score(array $a, array $b): float
+    {
+        if (!$a || !$b) {
+            return 0.0;
+        }
+        $na = array_filter($a, 'ctype_digit');
+        $nb = array_filter($b, 'ctype_digit');
+        if (array_diff($na, $nb) && array_diff($nb, $na)) {
+            return 0.0;
+        }
+        $shared = count(array_intersect($a, $b));
+        $dice = 2 * $shared / (count($a) + count($b));
+        // A short title wholly inside a longer one ("Villa Park Side Table") counts as a match too.
+        $short = min(count($a), count($b));
+        $inside = $short >= 3 && $shared === $short ? 0.9 : 0.0;
+        return max($dice, $inside);
+    }
+}
