@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Collect Jane's Marketplace listing links from a saved copy of her Marketplace profile.
 
-Facebook can't be read by the server, so the links come from a page saved in a browser: open her
-profile, scroll until every listing has loaded, and save it (Safari: File > Save As > Web Archive;
-Chrome: Webpage, Complete or HTML Only). Then:
+Facebook can't be read by the server, so the links come from pages saved in a browser. Her profile only
+shows some listings at a time, so open it and save several times while scrolling down (Safari: File >
+Save As > Web Archive), e.g. Facebook 1, Facebook 2, ... Then pass all of them at once:
 
-    python3 scripts/jane-listings.py ~/Desktop/Facebook.webarchive
+    python3 scripts/jane-listings.py ~/Desktop/Facebook*.webarchive
 
-Listings are merged into data/jane/listings.json (a partly scrolled page never drops links found
-earlier). Only each listing's ID and title are kept; the store matches them to her sheet by title.
+data/jane/listings.json becomes exactly the listings in those saves. Renewing or relisting gives a listing
+a new link and the old one stops working, so links are replaced rather than collected over time.
+Add --add to merge a save into the current list instead (to catch a few listings a round missed).
+Only each listing's ID and title are kept; the store matches them to her sheet by title.
 """
 import html
 import json
@@ -44,15 +46,23 @@ def listings(page: str) -> dict[str, str]:
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    add = '--add' in args
+    files = [Path(a).expanduser() for a in args if a != '--add']
+    if not files:
         sys.exit(__doc__)
-    new = listings(page_html(Path(sys.argv[1]).expanduser()))
+    found: dict[str, str] = {}
+    for f in files:
+        page = listings(page_html(f))
+        print(f'{f.name}: {len(page)} listings')
+        found |= page
     old = {l['id']: l['title'] for l in json.loads(OUT.read_text())} if OUT.exists() else {}
-    merged = old | new
+    result = old | found if add else found
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps([{'id': i, 'title': t} for i, t in sorted(merged.items(), key=lambda x: x[1])],
+    OUT.write_text(json.dumps([{'id': i, 'title': t} for i, t in sorted(result.items(), key=lambda x: x[1])],
                               indent=1, ensure_ascii=False) + '\n')
-    print(f'{len(new)} listings on the page, {len(set(new) - set(old))} new; {len(merged)} saved to {OUT}')
+    gone = len(set(old) - set(result))
+    print(f'{len(result)} listings saved to {OUT} ({len(set(result) - set(old))} new, {gone} dropped)')
 
 
 if __name__ == '__main__':

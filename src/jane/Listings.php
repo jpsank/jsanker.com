@@ -63,21 +63,54 @@ final class Listings
         return $items;
     }
 
-    /** @return list<array{id: string, words: list<string>}> */
+    /**
+     * The current listings: the last set saved with the "Update store links" bookmark (kept in the data volume),
+     * or the copy in the repository until the first save.
+     * @return list<array{id: string, title: string, words: list<string>}>
+     */
     private static function load(): array
     {
         static $cache = null;
         if ($cache === null) {
-            $file = APP_ROOT . '/data/jane/listings.json';
+            $file = data_dir('jane') . '/listings.json';
+            if (!is_file($file)) {
+                $file = APP_ROOT . '/data/jane/listings.json';
+            }
             $raw = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
             $cache = [];
-            foreach (is_array($raw) ? $raw : [] as $l) {
-                if (preg_match('/^\d{6,20}$/', (string) ($l['id'] ?? '')) && !empty($l['title'])) {
-                    $cache[] = ['id' => (string) $l['id'], 'title' => (string) $l['title'], 'words' => self::words((string) $l['title'])];
-                }
+            foreach (self::clean(is_array($raw) ? $raw : []) as $l) {
+                $cache[] = $l + ['words' => self::words($l['title'])];
             }
         }
         return $cache;
+    }
+
+    /**
+     * Replaces the listings with a fresh set (from the bookmark). Returns how many were kept.
+     * @param list<mixed> $listings  [{id, title}, ...]
+     */
+    public static function save(array $listings): int
+    {
+        $clean = self::clean($listings);
+        $file = data_dir('jane') . '/listings.json';
+        file_put_contents($file . '.tmp', json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        rename($file . '.tmp', $file);
+        @unlink(data_dir('jane') . '/inventory.json'); // so the store picks them up on the next request
+        return count($clean);
+    }
+
+    /** @return list<array{id: string, title: string}> valid listings only: numeric IDs, short plain titles */
+    private static function clean(array $raw): array
+    {
+        $out = [];
+        foreach (array_slice($raw, 0, 2000) as $l) {
+            $id = is_array($l) ? (string) ($l['id'] ?? '') : '';
+            $title = is_array($l) && is_string($l['title'] ?? null) ? trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $l['title'])) : '';
+            if (preg_match('/^\d{6,20}$/', $id) && $title !== '' && mb_strlen($title) <= 300) {
+                $out[$id] = ['id' => $id, 'title' => $title];
+            }
+        }
+        return array_values($out);
     }
 
     /** Her shorthand, spelled out: folder names say "PB" and "Anthro" where the sheet says the full brand. */
