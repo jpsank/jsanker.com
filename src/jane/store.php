@@ -8,7 +8,7 @@ require_once __DIR__ . '/Inventory.php';
 require_once __DIR__ . '/Listings.php';
 require_once __DIR__ . '/Photos.php';
 
-const STORE_NAME = 'Luxury Home Resale';
+const STORE_NAME = 'NWA Luxury Resale';
 const STORE_TAGLINE = 'Gently used furniture, home decor, clothing, puzzles and more.';
 /** Her Marketplace profile lists every active listing with photos (the masthead button). */
 const FB_PROFILE = 'https://www.facebook.com/marketplace/profile/1353821996/';
