@@ -10,7 +10,7 @@ require_once __DIR__ . '/Photos.php';
 
 const STORE_NAME = 'Luxury Home Resale';
 const STORE_TAGLINE = 'Gently used furniture, home decor, clothing, puzzles and more.';
-/** Her Marketplace profile lists every active listing with photos; items without their own link point here. */
+/** Her Marketplace profile lists every active listing with photos (the masthead button). */
 const FB_PROFILE = 'https://www.facebook.com/marketplace/profile/1353821996/';
 
 function money(?float $p): string
@@ -52,9 +52,10 @@ function render(array $inv): array
             $html .= '<p class="dims">' . e($it['dimensions']) . '</p>';
         }
         $html .= '<div class="foot"><p class="price">' . e(money($it['price'])) . '</p>';
-        $html .= $it['link'] !== ''
-            ? '<a class="fb" href="' . e($it['link']) . '" target="_blank" rel="noopener">View on Facebook</a>'
-            : '<a class="fb" href="' . e(FB_PROFILE) . '" target="_blank" rel="noopener">See photos on Facebook</a>';
+        // No button without its own listing: the masthead already links to her whole profile.
+        if ($it['link'] !== '') {
+            $html .= '<a class="fb" href="' . e($it['link']) . '" target="_blank" rel="noopener">View on Facebook</a>';
+        }
         $html .= '</div></article>';
     }
     return [

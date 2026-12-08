@@ -35,7 +35,7 @@
       saved = true;
       form.hidden = true;
       status.textContent = `Saved ${listings.length} listings. You can close this tab.`;
-      result.textContent = `The store now has ${data.saved} listings. ${data.linked} of its ${data.items} items link straight to their listing; the rest link to your profile.`;
+      result.textContent = `The store now has ${data.saved} listings. ${data.linked} of its ${data.items} items have a “View on Facebook” button for their listing.`;
     } catch {
       result.textContent = 'Couldn’t reach the store. Check the connection and try again.';
     }
