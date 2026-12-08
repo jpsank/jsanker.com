@@ -63,24 +63,24 @@ final class Inventory
     }
 
     /**
-     * Turns sheet rows into public items: listed, not sold, and only the columns a buyer should see.
+     * Turns sheet rows into public items: marked Sell, not sold, and only the columns a buyer should see.
      *
      * @param list<list<string>> $rows
      * @return list<array<string, mixed>>
      */
     public static function items(array $rows): array
     {
-        // The header row is the first one with both "Item" and "Listed?" (rows above it are titles).
+        // The header row is the first one with both "Item" and "Keep/Sell" (rows above it are titles).
         $head = null;
         foreach ($rows as $r => $row) {
             $names = array_map(static fn($c) => strtolower(trim((string) $c)), $row);
-            if (in_array('item', $names, true) && in_array('listed?', $names, true)) {
+            if (in_array('item', $names, true) && in_array('keep/sell', $names, true)) {
                 $head = $r;
                 break;
             }
         }
         if ($head === null) {
-            throw new RuntimeException('No header row with "Item" and "Listed?" in the ' . self::TAB . ' tab');
+            throw new RuntimeException('No header row with "Item" and "Keep/Sell" in the ' . self::TAB . ' tab');
         }
         $col = [];
         foreach ($rows[$head] as $i => $name) {
@@ -108,9 +108,8 @@ final class Inventory
             if ($title === '') {
                 continue;
             }
-            $listed = strtolower($get($row, 'listed?'));
-            $status = strtolower($get($row, 'keep/sell'));
-            if (!str_starts_with($listed, 'y') || $get($row, 'sold') !== '' || $status === 'sold') {
+            // For sale means "Sell" in Keep/Sell (anything else, like Jane, Dan, New or Sold, is not), with no sale recorded.
+            if (strtolower($get($row, 'keep/sell')) !== 'sell' || $get($row, 'sold') !== '') {
                 continue;
             }
             $price = (float) preg_replace('/[^0-9.]/', '', $get($row, 'price'));
