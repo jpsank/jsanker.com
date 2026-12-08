@@ -25,7 +25,8 @@ engineering, artificial intelligence, and computational biology.</p>
 <a href="https://nn.cs.utexas.edu/downloads/papers/stanley.ec02.pdf">neural networks and evolutionary algorithms</a>.</p>
 
 <p>Reach out at <a href="mailto:julian@sankergroup.org">julian@sankergroup.org</a>
-or <a href="https://calendly.com/juliansanker">schedule a meeting</a>.</p>
+or <a href="https://calendly.com/juliansanker">schedule a meeting</a>.
+Here is my <a href="/resume.pdf">résumé</a>.</p>
 
 <div class="life">
   <canvas id="life-canvas" width="160" height="100" role="img"

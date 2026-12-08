@@ -82,7 +82,7 @@ function page_start(array $o = []): void
         echo '<a class="name" href="/">Julian Sanker</a>';
     }
     echo '<nav aria-label="Main">';
-    foreach ([['/projects/', 'projects'], ['/blog/', 'blog'], ['/photos/', 'photos']] as [$href, $label]) {
+    foreach ([['/projects/', 'projects'], ['/blog/', 'blog'], ['/photos/', 'photos'], ['/resume.pdf', 'resume']] as [$href, $label]) {
         echo '<a href="' . e($href) . '">' . e($label) . '</a>';
     }
     echo "</nav></header>\n";
