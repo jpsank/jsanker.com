@@ -63,7 +63,7 @@ header('Content-Type: text/html; charset=utf-8');
   <h1>Update store links</h1>
 
   <section id="receive" <?= $receiving ? '' : 'hidden' ?>>
-    <p id="status" class="status-line" aria-live="polite">Waiting for your listings from Facebook… keep the Facebook tab open while it scrolls.</p>
+    <p id="status" class="status-line" aria-live="polite">Waiting for your listings from Facebook… keep the Facebook tab open.</p>
     <form id="save" hidden>
       <label for="password">Password</label>
       <input type="password" id="password" name="password" autocomplete="current-password" required>
@@ -79,7 +79,7 @@ header('Content-Type: text/html; charset=utf-8');
         <a class="fb bookmarklet" href="<?= e($bookmarklet) ?>">Update store links</a>
         <span class="muted">(If you don’t see the bookmarks bar: Safari ⌘⇧B, Chrome ⌘⇧B.)</span></li>
       <li>Open your <a href="https://www.facebook.com/marketplace/profile/1353821996/" target="_blank" rel="noopener">Marketplace profile</a> on Facebook and click the bookmark.</li>
-      <li>A tab opens here while Facebook scrolls through your listings by itself (about a minute). When it says it’s done, type the password and click <em>Save</em>.</li>
+      <li>A tab opens here. Go back to Facebook and scroll slowly down to the bottom of your listings; this tab counts them as they appear. Then come back, type the password and click <em>Save</em>.</li>
     </ol>
     <p class="muted">Run it after listing or renewing things. Each save replaces the store’s links with your current listings.</p>
     <p><a href="./">← Back to the store</a></p>

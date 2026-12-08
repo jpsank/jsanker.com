@@ -1,8 +1,9 @@
-// The "Update store links" bookmark. Run on Jane's Marketplace profile: it scrolls through her listings
-// (Facebook only keeps the ones near the screen loaded), collects each one's link and title, and hands them
-// to the store's links page, which it opens in a new tab. links.php turns this file into the bookmark and
-// fills in __ORIGIN__. Nothing is sent anywhere except that tab, and only when she clicks Save there.
-(async () => {
+// The "Update store links" bookmark. Run on Jane's Marketplace profile: while she scrolls through her listings
+// (Facebook only keeps the ones near the screen loaded), it notes each one's link and title as it appears and
+// hands them to the store's links page, which it opens in a new tab. It never scrolls or clicks by itself.
+// links.php turns this file into the bookmark and fills in __ORIGIN__. The listings go only to that tab,
+// and reach the store only when she clicks Save there.
+(() => {
   const ORIGIN = '__ORIGIN__';
   if (!/(^|\.)facebook\.com$/.test(location.hostname)) {
     alert('Open your Marketplace profile on Facebook first, then click this bookmark.');
@@ -37,36 +38,17 @@
       if (p > 0 && p < lines.length) found.set(m[1], lines[p]);
     }
   };
-  // On her own profile the listings scroll inside a pop-up; for anyone else, the page itself scrolls.
-  if (!scopes().length) {
-    alert('Couldn’t find your listings on this page. Open your Marketplace profile, then click the bookmark again.');
-    tab && tab.close();
-    return;
-  }
-  const first = scopes()[0].querySelector(ITEM);
-  let box = null;
-  for (let el = first && first.parentElement; el && el !== document.body; el = el.parentElement) {
-    const o = getComputedStyle(el).overflowY;
-    if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 10) { box = el; break; }
-  }
-  const scroller = box || document.scrollingElement;
-  const view = () => (box ? box.clientHeight : window.innerHeight);
-  const send = (done) => {
-    try {
-      tab.postMessage({ type: 'jane-listings', done, listings: [...found].map(([id, title]) => ({ id, title })) }, ORIGIN);
-    } catch (e) { /* tab closed */ }
+  const send = () => {
+    tab.postMessage({ type: 'jane-listings', listings: [...found].map(([id, title]) => ({ id, title })) }, ORIGIN);
   };
-  scroller.scrollTop = 0;
-  let quiet = 0;
-  for (let step = 0; quiet < 5 && step < 300; step++) { // stops at the end, or after ~6 minutes at most
-    const before = found.size;
+  // Keeps watching while she scrolls, until the store tab is closed (after saving) or 20 minutes pass.
+  const started = Date.now();
+  const timer = setInterval(() => {
+    if (!tab || tab.closed || Date.now() - started > 20 * 60 * 1000) {
+      clearInterval(timer);
+      return;
+    }
     collect();
-    scroller.scrollTop += view() * 0.8;
-    await new Promise((r) => setTimeout(r, 1300));
-    const atEnd = scroller.scrollTop + view() >= scroller.scrollHeight - 5;
-    quiet = found.size === before && atEnd ? quiet + 1 : 0;
-    send(false);
-  }
-  collect();
-  send(true);
+    try { send(); } catch (e) { clearInterval(timer); }
+  }, 1000);
 })();

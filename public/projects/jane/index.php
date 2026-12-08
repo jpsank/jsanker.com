@@ -86,7 +86,7 @@ header('Content-Type: text/html; charset=utf-8');
   </p>
 </dialog>
 
-<footer class="foot-note">Inventory updates live as items are listed and sold.</footer>
+<footer class="foot-note">Inventory updates live as items are listed and sold. · <a href="links.php">Update store links</a></footer>
 <script src="<?= e(asset('/projects/jane/jane.js')) ?>"></script>
 </body>
 </html>

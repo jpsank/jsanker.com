@@ -4,22 +4,18 @@
   const form = document.getElementById('save');
   const result = document.getElementById('result');
   let listings = [];
+  let saved = false;
 
   window.addEventListener('message', (e) => {
     if (!/^https:\/\/([a-z0-9-]+\.)?facebook\.com$/.test(e.origin) || e.source !== window.opener) return;
     const d = e.data;
     if (!d || d.type !== 'jane-listings' || !Array.isArray(d.listings)) return;
+    if (saved) return;
     listings = d.listings;
     document.getElementById('receive').hidden = false;
-    if (d.done) {
-      status.textContent = listings.length
-        ? `Found ${listings.length} listings on Facebook. Save them to update the store’s links.`
-        : 'No listings were found. Make sure your Marketplace profile was open, then try the bookmark again.';
-      form.hidden = listings.length === 0;
-      if (listings.length) document.getElementById('password').focus();
-    } else {
-      status.textContent = `Collecting listings from Facebook… ${listings.length} so far. Keep the Facebook tab open.`;
-    }
+    status.textContent = `Found ${listings.length} of your listings so far. Go back to the Facebook tab and scroll `
+      + 'slowly to the bottom of your listings, then come back here and save.';
+    form.hidden = listings.length === 0;
   });
 
   form.addEventListener('submit', async (e) => {
@@ -36,8 +32,9 @@
         result.textContent = data.error || 'Something went wrong. Please try again.';
         return;
       }
+      saved = true;
       form.hidden = true;
-      status.textContent = 'Saved.';
+      status.textContent = `Saved ${listings.length} listings. You can close this tab.`;
       result.textContent = `The store now has ${data.saved} listings. ${data.linked} of its ${data.items} items link straight to their listing; the rest link to your profile.`;
     } catch {
       result.textContent = 'Couldn’t reach the store. Check the connection and try again.';

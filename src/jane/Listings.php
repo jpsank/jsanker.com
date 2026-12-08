@@ -18,7 +18,7 @@ final class Listings
     private const RARE = 2;
     private const FILLER = ['pair', 'new', 'nib', 'nwt', 'luxuryfurnitureresale', 'christmas', 'is', 'coming', 'the',
         'and', 'with', 'w', 'of', 'a', 'rare', 'discontinued', 'for', 'in', 'by', 'set', 'brand', 'unused', 'condition',
-        'sealed', 'tag', 'tags', 'box', 'excellent', 'like'];
+        'sealed', 'tag', 'tags', 'box', 'excellent', 'like', 'various', 'sold', 'separately', 'off', 'retail'];
 
     /** @param list<array<string, mixed>> $items  items without a link of their own get the best listing's link */
     public static function attach(array $items): array
@@ -125,10 +125,14 @@ final class Listings
     {
         // Asides in parentheses ("($698 x 4 = $2,792)") are her notes, not part of the name.
         $t = str_replace('restoration hardware', 'rh', strtolower(preg_replace('/\([^)]*\)/', ' ', $title)));
+        $t = preg_replace('/\d+\s*%/', ' ', $t); // "50% off retail" is a discount, not a size
         $t = preg_replace('/(\d)([a-z])/', '$1 $2', $t); // "5.5qt" -> "5.5 qt"
         preg_match_all('/[a-z0-9]+/', $t, $m);
         $out = [];
         foreach ($m[0] as $w) {
+            if (in_array($w, self::FILLER, true)) {
+                continue; // before trimming an s, which would turn "various" into "variou"
+            }
             if (strlen($w) > 3 && str_ends_with($w, 's') && !ctype_digit($w)) {
                 $w = substr($w, 0, -1); // chairs -> chair
             }
@@ -150,6 +154,18 @@ final class Listings
         if (!$a || !$b) {
             return 0.0;
         }
+        // A typo ("Lamo" for "Lamp"): one letter off, same start, and the other title lacks the word itself.
+        $onlyB = array_diff($b, $a);
+        foreach (array_diff($a, $b) as $k => $w) {
+            foreach ($onlyB as $v) {
+                if (strlen($w) >= 4 && strlen($v) >= 4 && !ctype_digit($w) && substr($w, 0, 2) === substr($v, 0, 2)
+                        && levenshtein($w, $v) === 1) {
+                    $a[$k] = $v;
+                    break;
+                }
+            }
+        }
+        $a = array_values(array_unique($a));
         // Each side naming something the other doesn't ("Beecroft" vs "Wallace") means different items.
         if (array_filter(array_diff($a, $b), $rare) && array_filter(array_diff($b, $a), $rare)) {
             return 0.0;
