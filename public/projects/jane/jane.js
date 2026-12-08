@@ -65,9 +65,21 @@
   const galleryPos = document.getElementById('gallery-pos');
   let photos = [];
   let at = 0;
+  const big = (id) => `photo.php?id=${encodeURIComponent(id)}&s=1200`;
+  const small = (id) => `photo.php?id=${encodeURIComponent(id)}`;
   function show(i) {
     at = (i + photos.length) % photos.length;
-    galleryImg.src = `photo.php?id=${encodeURIComponent(photos[at])}&s=1200`;
+    const id = photos[at];
+    // Show the card-sized copy at once (usually already loaded), then the sharp one when it arrives.
+    galleryImg.src = small(id);
+    const sharp = new Image();
+    sharp.onload = () => { if (photos[at] === id) galleryImg.src = sharp.src; };
+    sharp.src = big(id);
+    // Fetch the neighbours ahead of time so paging is instant.
+    if (photos.length > 1) {
+      new Image().src = big(photos[(at + 1) % photos.length]);
+      new Image().src = big(photos[(at - 1 + photos.length) % photos.length]);
+    }
     galleryPos.textContent = `${at + 1} of ${photos.length}`;
     document.getElementById('gallery-prev').hidden = document.getElementById('gallery-next').hidden = photos.length < 2;
   }

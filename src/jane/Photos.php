@@ -141,15 +141,19 @@ final class Photos
         return $files;
     }
 
+    /** WebP quality: about a third the size of Google's JPEGs with no difference you can see at these sizes. */
+    private const QUALITY = [480 => 70, 1200 => 65];
+
     /**
-     * A resized copy of one photo, cached on disk. Returns [bytes, content type], or null if it isn't a photo.
+     * A resized, recompressed copy of one photo, cached on disk. Returns [bytes, content type], or null if it isn't
+     * a photo.
      * @return array{0: string, 1: string}|null
      */
     public static function image(string $id, int $size): ?array
     {
-        $file = data_dir('jane/photos') . '/' . $id . '-' . $size . '.jpg';
+        $file = data_dir('jane/photos') . '/' . $id . '-' . $size . '.webp';
         if (is_file($file)) {
-            return [(string) file_get_contents($file), 'image/jpeg'];
+            return [(string) file_get_contents($file), 'image/webp'];
         }
         $auth = ['Authorization: Bearer ' . Inventory::token()];
         $meta = Inventory::http('https://www.googleapis.com/drive/v3/files/' . rawurlencode($id)
@@ -165,10 +169,18 @@ final class Photos
                 CURLOPT_FOLLOWLOCATION => true, CURLOPT_HTTPHEADER => $headers]);
             $bytes = curl_exec($ch);
             $type = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-            if ($bytes !== false && curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200 && str_starts_with($type, 'image/')) {
-                file_put_contents($file, $bytes);
-                return [$bytes, $type];
+            if ($bytes === false || curl_getinfo($ch, CURLINFO_RESPONSE_CODE) !== 200 || !str_starts_with($type, 'image/')) {
+                continue;
             }
+            $img = @imagecreatefromstring($bytes);
+            if ($img === false) {
+                return [$bytes, $type]; // not something GD reads: pass it through rather than fail
+            }
+            ob_start();
+            imagewebp($img, null, self::QUALITY[$size] ?? 75);
+            $webp = (string) ob_get_clean();
+            file_put_contents($file, $webp);
+            return [$webp, 'image/webp'];
         }
         throw new \RuntimeException('Could not fetch photo ' . $id);
     }

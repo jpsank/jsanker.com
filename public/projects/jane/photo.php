@@ -26,6 +26,6 @@ if ($img === null) {
     exit;
 }
 header('Content-Type: ' . $img[1]);
-header('Cache-Control: public, max-age=86400');
+header('Cache-Control: public, max-age=2592000'); // a photo's ID always means the same photo
 header('X-Content-Type-Options: nosniff');
 echo $img[0];
