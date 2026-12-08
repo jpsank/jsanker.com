@@ -21,6 +21,11 @@ final class Photos
     private const MAX_PER_ITEM = 12;
     private const CATEGORY_WORDS = ['household', 'dishe', 'dish', 'clothing', 'clothe', 'jane', 'boy', 'misc', 'to',
         'file', 'other', 'kitchen', 'accessorie', 'accessory', 'men', 'women', 'size', 'jewelry'];
+    /** Colors and sizes describe a folder but can't identify an item on their own ("Black Size Medium"). */
+    private const DESCRIBING_WORDS = ['black', 'white', 'grey', 'gray', 'blue', 'navy', 'red', 'green', 'pink', 'yellow',
+        'orange', 'purple', 'brown', 'tan', 'beige', 'ivory', 'cream', 'gold', 'silver', 'brass', 'clear', 'natural',
+        'light', 'dark', 'multi', 'small', 'medium', 'large', 'xl', 'xs', 'xxl', 'petite', 'tall', 'long', 'short',
+        'one', 'two', 'piece'];
 
     /** @param list<array<string, mixed>> $items */
     public static function attach(array $items): array
@@ -34,12 +39,16 @@ final class Photos
         foreach ($items as &$it) {
             $it['photos'] = [];
             $words = Listings::words($it['title'] . ' ' . $it['brand']);
+            $brand = Listings::words($it['brand']);
             $best = null;
             foreach ($folders as $f) {
                 $leaf = array_diff($f['leaf'], self::CATEGORY_WORDS);
-                $above = array_diff($f['above'], self::CATEGORY_WORDS);
-                if (!$leaf || array_diff($leaf, $words)) {
-                    continue; // every word of the folder's own name must be in the description
+                // Words of the folders above, other than ones the folder's own name already says.
+                $above = array_diff($f['above'], self::CATEGORY_WORDS, $leaf);
+                // The folder's own name must say what the item is (not just "Le Creuset" or "Black Size Medium"),
+                // and all of it must be in the description.
+                if (!array_diff($leaf, self::DESCRIBING_WORDS, $brand) || array_diff($leaf, $words)) {
+                    continue;
                 }
                 $hits = count($leaf) + count(array_intersect($above, $words));
                 if ($hits < 2 || ($above && !array_intersect($above, $words))) {

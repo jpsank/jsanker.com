@@ -85,3 +85,23 @@ main { max-width: 1100px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
 .gallery-bar button { font: inherit; color: #fff; background: rgb(255 255 255 / .15); border: 0; border-radius: 999px;
   min-width: 2.75rem; min-height: 2.75rem; padding: 0 1rem; cursor: pointer; font-size: 1.1rem; }
 .gallery-bar button[hidden] { display: none; }
+
+/* Phones: search on its own row, the two menus side by side, the quality filters in one row that scrolls
+   sideways if it has to, and the bar scrolls away with the page instead of covering a third of the screen. */
+@media (max-width: 600px) {
+  .controls {
+    position: static; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; padding: .75rem 1rem;
+  }
+  .controls input[type=search] { grid-column: 1 / -1; max-width: none; }
+  .controls select { min-width: 0; width: 100%; }
+  .qualities {
+    grid-column: 1 / -1; min-width: 0; /* a fieldset won't shrink below its contents otherwise */
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -1rem; padding: 0 1rem;
+  }
+  .qualities::-webkit-scrollbar { display: none; }
+  .qualities { gap: .35rem; }
+  .qualities label { flex: none; padding: .35rem .65rem; font-size: .85rem; gap: .3rem; }
+  .masthead { padding: 2.25rem 1.25rem 1.25rem; }
+  main { padding: 1rem 1rem 2.5rem; }
+}
