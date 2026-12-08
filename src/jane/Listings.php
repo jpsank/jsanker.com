@@ -14,8 +14,11 @@ namespace Jane;
 final class Listings
 {
     private const MIN_SCORE = 0.7;
+    /** A word in this many titles or fewer is a name ("Beecroft", "Araglin"), not a description. */
+    private const RARE = 2;
     private const FILLER = ['pair', 'new', 'nib', 'nwt', 'luxuryfurnitureresale', 'christmas', 'is', 'coming', 'the',
-        'and', 'with', 'w', 'of', 'a', 'rare', 'discontinued', 'for', 'in', 'by', 'set', 'brand'];
+        'and', 'with', 'w', 'of', 'a', 'rare', 'discontinued', 'for', 'in', 'by', 'set', 'brand', 'unused', 'condition',
+        'sealed', 'tag', 'tags', 'box', 'excellent', 'like'];
 
     /** @param list<array<string, mixed>> $items  items without a link of their own get the best listing's link */
     public static function attach(array $items): array
@@ -24,6 +27,19 @@ final class Listings
         if (!$listings) {
             return $items;
         }
+        // Rare words (model names like "Beecroft" or "Wallace") decide a match; common ones ("chair", "white") barely do.
+        $df = [];
+        // Each distinct title counts once, so her duplicate rows (4 identical goblets) don't make a name look common.
+        $titles = array_unique(array_merge(array_column($listings, 'title'), array_column($items, 'title')));
+        $docs = array_map(static fn($t) => self::words($t), $titles);
+        foreach ($docs as $doc) {
+            foreach ($doc as $w) {
+                $df[$w] = ($df[$w] ?? 0) + 1;
+            }
+        }
+        $weight = static fn(string $w): float => log(1 + count($docs) / ($df[$w] ?? 1));
+        $rare = static fn(string $w): bool => ($df[$w] ?? 0) <= self::RARE && !ctype_digit($w);
+
         $used = [];
         foreach ($items as &$it) {
             if ($it['link'] !== '') {
@@ -32,7 +48,7 @@ final class Listings
             $words = self::words($it['title']);
             $best = null;
             foreach ($listings as $l) {
-                $s = self::score($words, $l['words']);
+                $s = self::score($words, $l['words'], $weight, $rare);
                 // On a tie (two identical rugs listed twice), prefer a listing no other card has taken yet.
                 if ($s >= self::MIN_SCORE && ($best === null || $s > $best[0]
                         || ($s === $best[0] && ($used[$l['id']] ?? 0) < ($used[$best[1]] ?? 0)))) {
@@ -57,7 +73,7 @@ final class Listings
             $cache = [];
             foreach (is_array($raw) ? $raw : [] as $l) {
                 if (preg_match('/^\d{6,20}$/', (string) ($l['id'] ?? '')) && !empty($l['title'])) {
-                    $cache[] = ['id' => (string) $l['id'], 'words' => self::words((string) $l['title'])];
+                    $cache[] = ['id' => (string) $l['id'], 'title' => (string) $l['title'], 'words' => self::words((string) $l['title'])];
                 }
             }
         }
@@ -65,7 +81,8 @@ final class Listings
     }
 
     /** Her shorthand, spelled out: folder names say "PB" and "Anthro" where the sheet says the full brand. */
-    private const SHORTHAND = ['pb' => ['pottery', 'barn'], 'anthro' => ['anthropologie'], 'ws' => ['william', 'sonoma']];
+    private const SHORTHAND = ['pb' => ['pottery', 'barn'], 'anthro' => ['anthropologie'], 'ws' => ['william', 'sonoma'],
+        'qt' => ['quart']];
 
     /**
      * A title as a set of words: lower case, singular, shorthand spelled out, filler dropped.
@@ -75,6 +92,7 @@ final class Listings
     {
         // Asides in parentheses ("($698 x 4 = $2,792)") are her notes, not part of the name.
         $t = str_replace('restoration hardware', 'rh', strtolower(preg_replace('/\([^)]*\)/', ' ', $title)));
+        $t = preg_replace('/(\d)([a-z])/', '$1 $2', $t); // "5.5qt" -> "5.5 qt"
         preg_match_all('/[a-z0-9]+/', $t, $m);
         $out = [];
         foreach ($m[0] as $w) {
@@ -90,10 +108,17 @@ final class Listings
         return array_map('strval', array_keys($out)); // PHP turns keys like "12" into ints
     }
 
-    /** 0..1: how much the two titles share; 0 when both name numbers and each has one the other lacks. */
-    private static function score(array $a, array $b): float
+    /**
+     * 0..1: how much the two titles share, each word counted by its weight (rarer words count more);
+     * 0 when each names a number, or a rare word, that the other lacks.
+     */
+    public static function score(array $a, array $b, callable $weight, callable $rare): float
     {
         if (!$a || !$b) {
+            return 0.0;
+        }
+        // Each side naming something the other doesn't ("Beecroft" vs "Wallace") means different items.
+        if (array_filter(array_diff($a, $b), $rare) && array_filter(array_diff($b, $a), $rare)) {
             return 0.0;
         }
         $na = array_filter($a, 'ctype_digit');
@@ -101,8 +126,9 @@ final class Listings
         if (array_diff($na, $nb) && array_diff($nb, $na)) {
             return 0.0;
         }
+        $sum = static fn(array $ws): float => array_sum(array_map($weight, $ws));
         $shared = count(array_intersect($a, $b));
-        $dice = 2 * $shared / (count($a) + count($b));
+        $dice = 2 * $sum(array_intersect($a, $b)) / ($sum($a) + $sum($b));
         // A short title wholly inside a longer one ("Villa Park Side Table") counts as a match too.
         $short = min(count($a), count($b));
         $inside = $short >= 3 && $shared === $short ? 0.9 : 0.0;
