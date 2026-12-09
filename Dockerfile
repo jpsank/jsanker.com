@@ -16,26 +16,31 @@ RUN python3 -m venv /opt/openchat-venv \
  && rm /tmp/openchat-requirements.txt /tmp/protop-requirements.txt
 ENV PYTHONDONTWRITEBYTECODE=1
 
-COPY docker/php.ini /usr/local/etc/php/conf.d/zz-jsanker.ini
-COPY docker/Caddyfile /etc/frankenphp/Caddyfile
-
-WORKDIR /app
-COPY src ./src
-COPY bin ./bin
-COPY data ./data
-COPY public ./public
-COPY openchat-app ./openchat-app
-COPY protop-app ./protop-app
-COPY docker/start.sh /usr/local/bin/start.sh
-
+# Set up before the code is copied in, so this layer stays cached from one deploy to the next. (The base image
+# already lets frankenphp bind ports 80/443 without root, so no setcap here: that rewrote the 56 MB binary into
+# a new layer on every deploy.)
 # Run unprivileged. APP_DATA_DIR is the only writable place (mount a volume
 # there); /data and /config are Caddy's own certificate/config state.
 ENV APP_DATA_DIR=/var/lib/jsanker
 ARG USER=app
 RUN useradd --system --no-create-home ${USER} \
  && mkdir -p ${APP_DATA_DIR} \
- && chown -R ${USER}:${USER} ${APP_DATA_DIR} /data/caddy /config/caddy \
- && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp
+ && chown -R ${USER}:${USER} ${APP_DATA_DIR} /data/caddy /config/caddy
+
+# --link: each copy is its own layer, reused whenever its files are unchanged, even if an earlier one changed
+# (otherwise a one-line change in src/ would rebuild and re-export public/, 31 MB, on every deploy).
+COPY --link docker/php.ini /usr/local/etc/php/conf.d/zz-jsanker.ini
+COPY --link docker/Caddyfile /etc/frankenphp/Caddyfile
+COPY --link docker/start.sh /usr/local/bin/start.sh
+
+WORKDIR /app
+COPY --link public ./public
+COPY --link data ./data
+COPY --link openchat-app ./openchat-app
+COPY --link protop-app ./protop-app
+COPY --link bin ./bin
+COPY --link src ./src
+
 USER ${USER}
 
 VOLUME ["/var/lib/jsanker", "/data"]
