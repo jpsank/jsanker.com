@@ -103,7 +103,20 @@
   document.getElementById('gallery-prev').addEventListener('click', () => show(at - 1));
   document.getElementById('gallery-next').addEventListener('click', () => show(at + 1));
   document.getElementById('gallery-close').addEventListener('click', () => gallery.close());
-  gallery.addEventListener('click', (e) => { if (e.target === gallery) gallery.close(); });
+  // Close on a click anywhere off the photo and the buttons. The img box is bigger than the picture in it
+  // (object-fit: contain), so work out where the picture actually is.
+  gallery.addEventListener('click', (e) => {
+    if (e.target.closest('.gallery-bar')) return;
+    if (e.target === galleryImg) {
+      if (gallery.classList.contains('loading')) return;
+      const r = galleryImg.getBoundingClientRect();
+      const { naturalWidth: w, naturalHeight: h } = galleryImg;
+      const scale = Math.min(r.width / w, r.height / h);
+      if (Math.abs(e.clientX - r.left - r.width / 2) <= w * scale / 2
+          && Math.abs(e.clientY - r.top - r.height / 2) <= h * scale / 2) return;
+    }
+    gallery.close();
+  });
   gallery.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') show(at - 1);
     if (e.key === 'ArrowRight') show(at + 1);
