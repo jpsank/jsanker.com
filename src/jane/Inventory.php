@@ -124,6 +124,8 @@ final class Inventory
                 'description' => $get($row, 'description'),
                 'price'       => $price > 0 ? $price : null,
                 'link'        => preg_match('~^https://(www\.|m\.|web\.)?facebook\.com/~i', $link) ? $link : '',
+                'listed'      => $get($row, 'listed?'),   // Y/N: for the Marketplace upload file (Export)
+                'condition'   => $get($row, 'condition'), // optional column for that file
             ];
         }
         return Photos::attach(Listings::attach($items));

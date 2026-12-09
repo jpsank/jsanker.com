@@ -3,7 +3,7 @@
 # All of them keep their SQLite data in one volume.
 FROM dunglas/frankenphp:1-php8.4
 
-RUN install-php-extensions gd pdo_sqlite opcache exif
+RUN install-php-extensions gd pdo_sqlite opcache exif zip
 
 # Python for OpenChat and ProTop's API, in one virtualenv (dependencies first, so this layer is cached across code changes)
 RUN apt-get update \

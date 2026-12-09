@@ -7,6 +7,7 @@ require_once __DIR__ . '/../layout.php';
 require_once __DIR__ . '/Inventory.php';
 require_once __DIR__ . '/Listings.php';
 require_once __DIR__ . '/Photos.php';
+require_once __DIR__ . '/Export.php';
 
 const STORE_NAME = 'NWA Luxury Resale';
 const STORE_TAGLINE = 'Gently used furniture, home decor, clothing, puzzles and more.';

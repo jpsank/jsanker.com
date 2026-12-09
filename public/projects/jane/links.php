@@ -41,6 +41,8 @@ $origin = (is_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'j
 $code = str_replace('__ORIGIN__', $origin, (string) file_get_contents(__DIR__ . '/bookmarklet.js'));
 $bookmarklet = 'javascript:' . rawurlencode($code);
 $receiving = isset($_GET['receive']);
+$plan = Jane\Export::plan(Jane\Inventory::load()['items']);
+$parts = (int) ceil(count($plan['rows']) / Jane\Export::PER_FILE);
 
 send_security_headers();
 // The bookmark opens this page from Facebook and sends it the listings through that link between the tabs.
@@ -55,7 +57,7 @@ header('Content-Type: text/html; charset=utf-8');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Update store links — <?= e(STORE_NAME) ?></title>
+<title>Store tools — <?= e(STORE_NAME) ?></title>
 <link rel="stylesheet" href="<?= e(asset('/projects/jane/jane.css')) ?>">
 </head>
 <body class="links-page">
@@ -82,6 +84,32 @@ header('Content-Type: text/html; charset=utf-8');
       <li>A tab opens here. Go back to Facebook and scroll slowly down to the bottom of your listings; this tab counts them as they appear. Then come back, type the password and click <em>Save</em>.</li>
     </ol>
     <p class="muted">Run it after listing or renewing things. Each save replaces the store’s links with your current listings.</p>
+  </section>
+
+  <section id="upload-file">
+    <h2>List new items on Facebook</h2>
+    <?php if ($plan['rows']): ?>
+      <p><?= count($plan['rows']) ?> item<?= count($plan['rows']) === 1 ? '' : 's' ?> in your sheet <?= count($plan['rows']) === 1 ? 'is' : 'are' ?> marked Sell with <em>Listed?</em> = N.
+        This makes Facebook’s bulk upload file from them, filled in from your sheet.</p>
+      <p>
+        <?php for ($i = 1; $i <= $parts; $i++): ?>
+          <a class="fb" href="export.php?part=<?= $i ?>" download>Download upload file<?= $parts > 1 ? " $i of $parts" : '' ?></a>
+        <?php endfor; ?>
+      </p>
+      <ol>
+        <li>Open the file and check it. Condition is “New” when the title says New, NIB or NWT, otherwise “Used - Like New”; change any that aren’t right (or add a <em>Condition</em> column to your sheet). Categories are a best guess and can be changed or left blank.</li>
+        <li>On Facebook Marketplace, choose to create multiple listings at once (the same place you got the template), and upload the file<?= $parts > 1 ? 's one at a time (Facebook takes 50 per file)' : '' ?>.</li>
+        <li>Add photos to each listing on Facebook, then set <em>Listed?</em> to Y in your sheet and run the bookmark above so the store links to them.</li>
+      </ol>
+    <?php else: ?>
+      <p>Nothing to list right now: no items in your sheet are marked Sell with <em>Listed?</em> = N and a price.</p>
+    <?php endif; ?>
+    <?php if ($plan['listed']): ?>
+      <p class="muted">Left out because they’re already on Facebook (the store found their listing), though your sheet says N — you may want to set them to Y: <?= e(implode('; ', $plan['listed'])) ?>.</p>
+    <?php endif; ?>
+    <?php if ($plan['skipped']): ?>
+      <p class="muted">Left out until they have a price: <?= e(implode('; ', $plan['skipped'])) ?>.</p>
+    <?php endif; ?>
     <p><a href="./">← Back to the store</a></p>
   </section>
 </main>
