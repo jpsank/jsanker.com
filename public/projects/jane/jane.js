@@ -70,19 +70,28 @@
   function show(i) {
     at = (i + photos.length) % photos.length;
     const id = photos[at];
-    // Show the card-sized copy at once (usually already loaded), then the sharp one when it arrives.
-    galleryImg.src = small(id);
     const sharp = new Image();
-    sharp.onload = () => { if (photos[at] === id) galleryImg.src = sharp.src; };
     sharp.src = big(id);
-    // Fetch the neighbours ahead of time so paging is instant.
+    if (sharp.complete && sharp.naturalWidth) {
+      gallery.classList.remove('loading');
+      galleryImg.src = sharp.src;
+    } else {
+      // Blank the previous photo right away (a spinner shows instead), so it's clear the button worked. The
+      // card-sized copy appears first, then the sharp one when it arrives.
+      gallery.classList.add('loading');
+      galleryImg.src = small(id);
+      sharp.onload = () => { if (photos[at] === id) galleryImg.src = sharp.src; };
+    }
+    // Fetch the neighbours ahead of time so paging is instant, small copies first.
     if (photos.length > 1) {
-      new Image().src = big(photos[(at + 1) % photos.length]);
-      new Image().src = big(photos[(at - 1 + photos.length) % photos.length]);
+      const near = [photos[(at + 1) % photos.length], photos[(at - 1 + photos.length) % photos.length]];
+      near.forEach((n) => { new Image().src = small(n); });
+      near.forEach((n) => { new Image().src = big(n); });
     }
     galleryPos.textContent = `${at + 1} of ${photos.length}`;
     document.getElementById('gallery-prev').hidden = document.getElementById('gallery-next').hidden = photos.length < 2;
   }
+  ['load', 'error'].forEach((type) => galleryImg.addEventListener(type, () => gallery.classList.remove('loading')));
   grid.addEventListener('click', (e) => {
     const btn = e.target.closest('button.photo');
     if (!btn) return;
