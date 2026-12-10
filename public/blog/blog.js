@@ -34,7 +34,7 @@ function h(tag, attrs, ...kids) {
 }
 
 const link = (text, href) => h('a', { href }, text);
-const SEP = () => document.createTextNode(' · ');
+const backLink = () => h('p', { class: 'back small' }, link('← all posts', '/blog/'));
 
 // ------------------------------------------------------------- markdown ---
 
@@ -112,7 +112,6 @@ function titleOf(content) {
 // ----------------------------------------------------------- state / UI ---
 
 const root = document.getElementById('blog');
-const nav = document.getElementById('blog-nav');
 
 const S = {
   config: null,
@@ -205,23 +204,6 @@ function authorLabel(user) {
   return (user && user.displayName && user.displayName.trim()) || null;
 }
 
-function renderNav() {
-  const parts = [link('blog', '/blog/'), SEP(), link('new post', '/blog/?new'), SEP(), link('account', '/blog/?account')];
-  if (S.user) {
-    const out = h('button', { type: 'button', class: 'linklike' }, 'sign out');
-    out.addEventListener('click', async () => {
-      try {
-        await S.A.signOut(S.auth);
-      } catch (err) {
-        console.warn('sign out failed');
-      }
-      go('/blog/');
-    });
-    parts.push(SEP(), out);
-  }
-  nav.replaceChildren(...parts);
-}
-
 // -------------------------------------------------------------- helpers ---
 
 function toDate(ts) {
@@ -241,11 +223,16 @@ function authorLink(uid, name) {
     : label;
 }
 
-function metaLine(post) {
+// With `href` (in lists) the date is the link to the post, stretched by the stylesheet over the whole entry.
+function metaLine(post, href) {
   const created = toDate(post.dateCreated);
   const updated = toDate(post.dateUpdated);
   const bits = [];
-  if (created) bits.push(timeEl(created));
+  if (href) {
+    const title = titleOf(post.content);
+    bits.push(h('a', { class: 'open', href, 'aria-label': 'Read post' + (title ? ': ' + title : '') },
+      created ? timeEl(created) : 'post'));
+  } else if (created) bits.push(timeEl(created));
   if (created && updated && !sameDay(created, updated)) {
     bits.push(' (updated ', timeEl(updated), ')');
   }
@@ -285,13 +272,14 @@ async function listView(authorId, rid) {
   const box = errorBox();
   const status = note('Loading posts…');
 
-  const intro = authorId
-    ? h('p', { class: 'muted' }, link('← all posts', '/blog/'))
-    : h('p', {}, 'This is where I write about things, and you can too. ',
-        S.user ? link('Write a post', '/blog/?new') : link('Sign up for an account', '/blog/?account=signup'),
-        S.user ? '.' : ' to start writing. Posts are Markdown, and are stored in Cloud Firestore.');
+  const top = authorId
+    ? [heading, backLink()]
+    : [h('div', { class: 'blogbar' }, heading,
+        h('p', {}, h('a', { class: 'write', href: '/blog/?new' }, 'write'),
+          h('a', { href: '/blog/?account' }, 'account'))),
+      h('p', {}, 'This is where I write about things, and you can too.')];
 
-  setView(authorId ? 'Posts' : '', heading, intro, box, list, status, more);
+  setView(authorId ? 'Posts' : '', ...top, box, list, status, more);
 
   let cursor = null;
   let named = false;
@@ -312,9 +300,8 @@ async function listView(authorId, rid) {
         named = true;
       }
       list.append(h('article', { class: 'post' },
-        metaLine(post),
+        metaLine(post, '/blog/?post=' + encodeURIComponent(d.id)),
         markdownBlock(previewOf(post.content), 'md preview'),
-        h('p', { class: 'small' }, link('Read post →', '/blog/?post=' + encodeURIComponent(d.id))),
       ));
     }
     cursor = snap.docs.length ? snap.docs[snap.docs.length - 1] : cursor;
@@ -369,7 +356,7 @@ async function postView(id, rid) {
     );
   }
   setView(titleOf(post.content),
-    link('← all posts', '/blog/'),
+    backLink(),
     metaLine(post),
     markdownBlock(post.content, 'md post-body'),
     actions,
@@ -379,7 +366,7 @@ async function postView(id, rid) {
 
 async function editorView(id, rid) {
   if (!S.user) {
-    setView('Sign in', h('h1', {}, id ? 'Edit post' : 'New post'),
+    setView('Sign in', backLink(), h('h1', {}, id ? 'Edit post' : 'New post'),
       signInPrompt('You need to be signed in to write.', id ? `/blog/?edit=${id}` : '/blog/?new'));
     return;
   }
@@ -411,9 +398,9 @@ async function editorView(id, rid) {
 
   const area = h('textarea', {
     id: 'content', rows: '18', spellcheck: 'true', autocomplete: 'off',
-    'aria-describedby': 'counter',
+    'aria-describedby': 'counter', placeholder: '# Hello World\n\nThis is a blog post.',
   });
-  area.value = existing ? existing.content : '# Hello World\n\nThis is a blog post.';
+  area.value = existing ? existing.content : '';
   const counter = h('span', { id: 'counter', class: 'muted small' });
   const preview = h('div', { class: 'md preview-pane', 'aria-label': 'Preview' });
   const box = errorBox();
@@ -471,6 +458,7 @@ async function editorView(id, rid) {
   });
 
   const kids = [
+    backLink(),
     h('h1', {}, id ? 'Edit post' : 'New post'),
     h('p', { class: 'muted small' }, 'Write in Markdown. The preview below shows what readers will see. ',
       'Images from other sites are shown as links.'),
@@ -529,6 +517,7 @@ function signInView() {
   const ret = returnTarget();
   const suffix = ret ? '&ret=' + encodeURIComponent(ret) : '';
   setView('Sign in',
+    backLink(),
     h('h1', {}, 'Sign in'),
     form,
     h('p', {}, google),
@@ -558,11 +547,11 @@ function signUpView() {
       const cred = await A.createUserWithEmailAndPassword(auth, email.input.value.trim(), pass.input.value);
       await A.updateProfile(cred.user, { displayName });
       try { await A.sendEmailVerification(cred.user); } catch { /* non-fatal */ }
-      renderNav();
       go(returnTarget() || '/blog/?account');
     });
   });
   setView('Create account',
+    backLink(),
     h('h1', {}, 'Create an account'),
     h('p', { class: 'muted' }, 'Accounts let you write posts and edit or delete your own.'),
     form,
@@ -619,7 +608,14 @@ function profileView() {
     });
   });
 
+  const signOut = h('button', { type: 'button' }, 'Sign out');
+  signOut.addEventListener('click', () => busy(signOut, box, async () => {
+    await S.A.signOut(S.auth);
+    go('/blog/');
+  }));
+
   const kids = [
+    backLink(),
     h('h1', {}, 'Your account'),
     h('p', {}, 'Signed in as ', h('strong', {}, user.email || 'a Google account'), '. ',
       h('span', { class: verified ? 'ok' : 'muted' }, verified ? 'Email verified.' : 'Email not verified.')),
@@ -638,6 +634,7 @@ function profileView() {
     form,
     h('p', { class: 'muted small' }, 'Existing posts keep the name they were published under.'),
     h('p', {}, link('Your posts', '/blog/?author=' + encodeURIComponent(user.uid)), ' · ', link('Write a post', '/blog/?new')),
+    h('p', {}, signOut),
   );
   setView('Account', ...kids);
 }
@@ -710,7 +707,6 @@ function handleLinkClick(ev) {
 // ----------------------------------------------------------------- boot ---
 
 async function boot() {
-  renderNav();
   let config = null;
   try {
     config = (await import('/blog/firebase-config.php')).default;
@@ -738,7 +734,6 @@ async function boot() {
   S.A.onAuthStateChanged(S.auth, (user) => {
     const changed = (S.user && S.user.uid) !== (user && user.uid);
     S.user = user;
-    renderNav();
     if (first || changed) {
       first = false;
       route();

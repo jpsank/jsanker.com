@@ -33,10 +33,6 @@ page_start([
     'scripts'     => [['src' => '/blog/blog.js', 'module' => true]],
 ]);
 ?>
-<nav id="blog-nav" class="blognav" aria-label="Blog">
-  <a href="/blog/">blog</a> · <a href="/blog/?new">new post</a> · <a href="/blog/?account">account</a>
-</nav>
-
 <div id="blog" aria-live="polite">
   <noscript><p class="note">The blog needs JavaScript: posts and accounts are loaded in your browser from Firebase.</p></noscript>
   <p class="muted" id="blog-loading">Loading…</p>

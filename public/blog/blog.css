@@ -2,8 +2,23 @@
 
 [hidden] { display: none !important; }
 
-.blognav { margin: .9rem 0 0; font-size: .95rem; color: var(--muted); }
-.blognav button.linklike { font-size: inherit; }
+/* "Blog" with its two actions across from it. */
+.blogbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
+.blogbar p { display: flex; align-items: center; gap: .5rem; margin: 0; }
+.blogbar p a {
+  padding: .25em .9em;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  background: var(--accent-bg);
+  color: var(--fg);
+  text-decoration: none;
+  font-size: .95rem;
+}
+.blogbar p a:hover { border-color: var(--fg); }
+/* Dates, authors and the way back are quiet text; they underline under the pointer. */
+.meta a, .meta a:visited, .back a, .back a:visited { color: var(--muted); text-decoration: none; }
+.meta a:hover, .back a:hover { text-decoration: underline; }
+.back { margin: 1rem 0 0; }
 
 #blog { outline: none; min-height: 12rem; }
 
@@ -26,6 +41,10 @@ button.danger-solid { border-color: var(--error); color: var(--error); }
 .post { padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
 .post:last-child { border-bottom: 0; }
 .post .meta { margin-top: 1.4rem; }
+/* The date's link covers the whole entry, so a tap anywhere opens the post; the author's name stays its own link. */
+.post { position: relative; }
+.post a.open::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.post .meta a:not(.open) { position: relative; z-index: 2; }
 .preview { max-height: 14rem; overflow: hidden; }
 .preview h1, .preview h2, .preview h3 { font-size: 1.1rem; margin: .4em 0 .3em; }
 
