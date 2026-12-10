@@ -27,8 +27,7 @@
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-		# "?" = only if the page didn't set its own (jane/links.php needs its opener)
-		?Cross-Origin-Opener-Policy same-origin-allow-popups
+		Cross-Origin-Opener-Policy same-origin-allow-popups
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 		-X-Powered-By
