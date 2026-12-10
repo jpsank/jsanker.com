@@ -15,9 +15,6 @@
   font-size: .95rem;
 }
 .blogbar p a:hover { border-color: var(--fg); }
-/* Dates, authors and the way back are quiet text; they underline under the pointer. */
-.meta a, .meta a:visited, .back a, .back a:visited { color: var(--muted); text-decoration: none; }
-.meta a:hover, .back a:hover { text-decoration: underline; }
 .back { margin: 1rem 0 0; }
 
 #blog { outline: none; min-height: 12rem; }
