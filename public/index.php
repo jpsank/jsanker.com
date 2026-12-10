@@ -16,20 +16,21 @@ page_start([
 
 <img class="portrait" src="/img/me.jpeg" alt="Portrait photo" width="144" height="144">
 
-<p>I'm a Yale University graduate with a degree in Computer Science, from Northwest Arkansas.</p>
+<p>I was born in Santa Monica and grew up in Northwest Arkansas. I graduated in May 2025 with a BS in Computer
+Science from Yale University. Check out my <a href="/resume.pdf">resume</a>.</p>
 
 <p>I enjoy creating software, particularly websites and useful apps. I'm looking for jobs in software
-engineering, artificial intelligence, and computational biology. Check out my <a href="/resume.pdf">resume</a>.</p>
+engineering, artificial intelligence, and computational biology.</p>
 
 <p>I also enjoy nature, and I'm interested in creating models of living organisms using
 neural networks and evolutionary algorithms.
-<a href="https://nn.cs.utexas.edu/downloads/papers/stanley.ec02.pdf">My favorite paper</a>.</p>
+Check out my <a href="https://nn.cs.utexas.edu/downloads/papers/stanley.ec02.pdf">favorite paper</a>.
+In Conway's Game of <span class="nowrap">Life<a class="icon-link"
+  href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" aria-label="Conway's Game of Life on Wikipedia"
+  title="Conway's Game of Life on Wikipedia"><?= icon('external') ?></a>,</span>
+complex systems emerge from simple rules:</p>
 
 <div class="life">
-  <p class="life-title">In Conway's Game of <span class="nowrap">Life<a class="icon-link"
-    href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" aria-label="Conway's Game of Life on Wikipedia"
-    title="Conway's Game of Life on Wikipedia"><?= icon('external') ?></a>,</span>
-    complex systems can emerge from simple rules:</p>
   <div class="life-view">
     <canvas id="life-canvas" width="160" height="100" role="img"
             aria-label="Conway's Game of Life. Click or drag to toggle cells."></canvas>

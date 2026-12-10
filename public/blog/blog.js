@@ -188,7 +188,9 @@ async function initFirebase(config) {
   const [app, A, F] = await Promise.all([
     import(FIREBASE_BASE + 'firebase-app.js'),
     import(FIREBASE_BASE + 'firebase-auth.js'),
-    import(FIREBASE_BASE + 'firebase-firestore.js'),
+    // The "lite" database client: a quarter of the size, and plain requests instead of a live connection. The blog
+    // doesn't listen for changes or work offline, which is all it leaves out.
+    import(FIREBASE_BASE + 'firebase-firestore-lite.js'),
   ]);
   const fbApp = app.initializeApp(config);
   // No popup resolver here, so the sign-in iframe/gapi are only loaded if

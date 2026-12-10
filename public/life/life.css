@@ -1,7 +1,5 @@
 /* home page — canvas, status line and text-link controls. Colours come from site.css variables. */
 
-.life-title { margin: 1.5rem 0 .4rem; }
-
 #life-canvas {
   display: block;
   width: 100%;
