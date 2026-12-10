@@ -33,10 +33,7 @@ page_start([
             <a href="https://github.com/puffyboa/coronamap">Github</a>
         </p>
         <p>
-            <b>Frozen snapshot as of July 29, 2020.</b> The site used to update daily; its data sources have ended,
-            so this is a historical replay of its final database (<a href="https://globalepidemics.org/2020/03/17/caring-for-covid-19-patients/">Harvard Global Health Institute</a>
-            and <a href="https://covidtracking.com/">COVID Tracking Project</a>), not current or medical information.
-            The street-map tiles of the original are left out.
+            <b>Frozen as of July 29, 2020.</b>
             <a href="/projects/">&larr; All projects</a>
         </p>
         <noscript><p class="red">The map needs JavaScript.</p></noscript>
