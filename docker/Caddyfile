@@ -63,7 +63,7 @@
 	}
 
 	# Long-cache immutable-ish static assets
-	@static path *.css *.js *.svg *.png *.jpg *.jpeg *.gif *.webp *.ico *.woff2
+	@static path *.css *.js *.svg *.png *.jpg *.jpeg *.gif *.webp *.ico *.woff2 *.mp4
 	header @static Cache-Control "public, max-age=3600"
 
 	# ProTop's and Yellowstone's ES modules import each other by plain path, so only the entry script is versioned;

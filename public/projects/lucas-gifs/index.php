@@ -3,8 +3,9 @@ declare(strict_types=1);
 
 /**
  * Lucas Gifs: a middle-school page of GIFs, shown as it was.
- * The original was ~42 MB of GIFs (35 MB for the four on the original page). These are animated WebP at the originals' own size and timing: lossless, so pixel for pixel the same,
- * except the ping-pong cat (lossy: lossless would be 20 MB). Displayed at the original page's sizes; the four that were never on it at their own.
+ * The original was ~42 MB of GIFs. They play here as silent looping H.264 videos made from those GIFs at their own
+ * size (about 2.4 MB in all), each loaded only as the visitor gets near it. Displayed at the original page's sizes;
+ * the four that were never on it at their own.
  * The page is the original bare standalone page: no site chrome.
  */
 
@@ -33,13 +34,12 @@ page_start([
 $m = '/projects/lucas-gifs/media/';
 ?>
 	<h2>Gifs of Lucas</h2>
-	<p class="blurb">From middle school. The original was 40 MB; this is the cut-down version.</p>
 	<p>Using this famous photo:</p>
 	<img src="<?= $m ?>lucas.webp" alt="Lucas" width="73" height="98" loading="lazy">
 	<h1>The Gifs</h1>
 <?php foreach ($clips as [$stem, $caption, $alt, $w, $h]): ?>
 	<p><?= e($caption) ?></p>
-	<img src="<?= $m . e($stem) ?>.webp" data-still="<?= $m . e($stem) ?>.poster.webp" alt="<?= e($alt) ?>" width="<?= $w ?>" height="<?= $h ?>" loading="lazy">
+	<video src="<?= $m . e($stem) ?>.mp4" poster="<?= $m . e($stem) ?>.poster.webp" aria-label="<?= e($alt) ?>" width="<?= $w ?>" height="<?= $h ?>" muted loop playsinline controls preload="none"></video>
 <?php endforeach; ?>
 	<p class="back"><a href="/projects/">&larr; back</a></p>
 <?php page_end();

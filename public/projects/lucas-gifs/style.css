@@ -13,10 +13,10 @@ body {
 h2 { margin-top: 0; }
 
 /* The original just overflowed on small screens; let the images shrink instead. */
-@media (max-width: 900px) { img { max-width: 100%; height: auto; } }
+@media (max-width: 900px) { img, video { max-width: 100%; height: auto; } }
 
-/* Additions: the note under the heading and the back link. */
-.blurb, .back { font-size: 16px; }
+/* Addition: the back link. */
+.back { font-size: 16px; }
 
 /* Reduced motion only: a still frame, click to play. */
-img.still { cursor: pointer; }
+video.still { cursor: pointer; }
