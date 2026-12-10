@@ -76,6 +76,10 @@ header.site nav { display: flex; gap: 1.25rem; }
 .crumbs { margin: .75rem 0 0; color: var(--muted); font-size: .92rem; }
 
 footer.site a.plain { color: var(--fg); text-decoration: none; }
+/* GitHub and LinkedIn: only the username looks like a link, not its icon */
+footer.site a.iconed { text-decoration: none; }
+footer.site a.iconed span { text-decoration: underline; }
+footer.site a.iconed .icon { color: var(--fg); }
 .icon { width: .95em; height: .95em; vertical-align: -.1em; margin-right: .3em; fill: currentColor; }
 .nowrap { white-space: nowrap; }
 /* An icon that is the whole link: padded for an easier tap, without moving the text around it. */

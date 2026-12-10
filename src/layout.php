@@ -115,9 +115,9 @@ function page_end(): void
     if (!$GLOBALS['__page_bare']) {
         echo "</main>\n<footer class=\"site\">";
         echo '<a class="plain" href="mailto:julian@sankergroup.org">' . icon('mail') . 'julian@sankergroup.org</a> · ';
-        echo '<a href="https://github.com/jpsank" aria-label="GitHub: jpsank">' . icon('github') . 'jpsank</a> · ';
-        echo '<a href="https://www.linkedin.com/in/juliansanker" aria-label="LinkedIn: juliansanker">'
-            . icon('linkedin') . 'juliansanker</a>';
+        echo '<a class="iconed" href="https://github.com/jpsank" aria-label="GitHub: jpsank">' . icon('github') . '<span>jpsank</span></a> · ';
+        echo '<a class="iconed" href="https://www.linkedin.com/in/juliansanker" aria-label="LinkedIn: juliansanker">'
+            . icon('linkedin') . '<span>juliansanker</span></a>';
         echo "</footer>\n";
     }
     foreach ($GLOBALS['__page_scripts'] as $s) {
