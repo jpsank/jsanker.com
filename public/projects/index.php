@@ -11,6 +11,7 @@ page_start([
 <h1>Projects</h1>
 <h2>Recent work</h2>
 <ul class="plain">
+  <li><a href="https://nwaluxuryresale.com/">NWA Luxury Resale</a> — A great place to buy household items from my mom.</li>
   <li><a href="/projects/yellowstone/">Yellowstone</a> — An ecosystem simulation where grazers and wolves each evolve their own neural network.</li>
   <li><a href="/projects/protop/">ProTop</a> — A protein database aggregator and annotation workspace, a Yale team project from 2023.</li>
   <li><a href="/projects/riboswitches/">Riboswitches</a> — Search results from my 2023 Breaker Lab research on sodium-binding RNA.</li>
