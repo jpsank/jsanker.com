@@ -10,7 +10,7 @@
 import { marked } from '/vendor/marked/marked.esm.js';
 import DOMPurify from '/vendor/dompurify/purify.es.mjs';
 
-const FIREBASE_BASE = 'https://www.gstatic.com/firebasejs/13.2.0/';
+const FIREBASE_BASE = 'https://www.gstatic.com/firebasejs/13.2.0/';   // also listed in index.php
 const MAX_CONTENT = 50000;   // firestore.rules: content.size() <= 50000
 const MAX_NAME = 100;        // firestore.rules: authorName.size() <= 100
 const PAGE_SIZE = 20;

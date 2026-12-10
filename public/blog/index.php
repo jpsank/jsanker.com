@@ -26,7 +26,14 @@ csp_allow('connect-src',
     'https://securetoken.googleapis.com');
 csp_allow('frame-src', 'https://*.firebaseapp.com', 'https://accounts.google.com');
 
+// Everything blog.js imports, so the browser fetches it all at once. Keep in step with the imports there
+// (FIREBASE_BASE is the same address).
+$firebase = 'https://www.gstatic.com/firebasejs/13.2.0/';
+
 page_start([
+    'preconnect'  => ['https://firestore.googleapis.com'],
+    'preload'     => ['/vendor/marked/marked.esm.js', '/vendor/dompurify/purify.es.mjs', '/blog/firebase-config.php',
+        $firebase . 'firebase-app.js', $firebase . 'firebase-auth.js', $firebase . 'firebase-firestore-lite.js'],
     'title'       => 'Blog',
     'description' => 'Posts by Julian Sanker, and by anyone who signs up to write.',
     'styles'      => ['/blog/blog.css'],

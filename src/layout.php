@@ -35,6 +35,8 @@ function icon(string $name): string
  *   crumbs       [[label, url], ...] shown under the header, e.g. projects / ChemCalc
  *   styles       extra stylesheet paths
  *   scripts      extra scripts: 'path.js' or ['src' => 'path.js', 'module' => true]
+ *   preload      module URLs the page's scripts will import, fetched right away instead of one step at a time
+ *   preconnect   other origins the page will fetch data from, connected to early
  *   home         true = the home page: the header shows only the nav (the page's own h1 carries the name)
  *   bare         true = no header/footer (full-screen toys like WireWorld)
  *   legacy       true = original puffyboa.xyz look: loads /assets/legacy/shared.css and prints the
@@ -71,6 +73,12 @@ function page_start(array $o = []): void
     }
     foreach ($o['styles'] ?? [] as $css) {
         echo '<link rel="stylesheet" type="text/css" href="' . e(asset($css)) . "\">\n";
+    }
+    foreach ($o['preconnect'] ?? [] as $origin) {
+        echo '<link rel="preconnect" href="' . e($origin) . "\" crossorigin>\n";
+    }
+    foreach ($o['preload'] ?? [] as $module) {
+        echo '<link rel="modulepreload" href="' . e($module) . "\">\n";   // not asset(): must match the import exactly
     }
     echo '</head><body' . (!empty($o['bare']) && !$legacy ? ' class="bare"' : '') . ">\n";
 
