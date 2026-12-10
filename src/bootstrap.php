@@ -148,7 +148,9 @@ function csp_defaults(): array
 {
     return [
         'default-src'     => ["'none'"],
-        'script-src'      => ["'self'"],
+        // The one outside script: Cloudflare Web Analytics, which Cloudflare adds to every page (no cookies; it
+        // reports back to this site's own /cdn-cgi/rum, so connect-src needs nothing extra).
+        'script-src'      => ["'self'", 'https://static.cloudflareinsights.com'],
         'style-src'       => ["'self'"],
         'img-src'         => ["'self'", 'data:'],
         'font-src'        => ["'self'"],

@@ -120,7 +120,7 @@ def safe_local_path(target: str | None, app_root: str) -> str | None:
 CSP = "; ".join(
     [
         "default-src 'none'",
-        "script-src 'self'",
+        "script-src 'self' https://static.cloudflareinsights.com",  # Cloudflare Web Analytics (see src/bootstrap.php)
         "style-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
