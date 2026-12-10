@@ -12,6 +12,10 @@ declare(strict_types=1);
  *     or extra parts, null bytes and over-long values are rejected
  *   - at most MAX_BYTES of a book is read
  *   - every printed value goes through e()
+ *
+ * Private shelf (?shelf): the owner's own copies of books that can't be published here. It exists only when
+ * SPEEDREED_PASSWORD is set, and asks for it once per device. Its books are .txt files in Author folders in the
+ * data volume (data_dir('speedreed')), copied there by hand and never committed to the repository.
  */
 
 require_once __DIR__ . '/../../../src/layout.php';
@@ -37,8 +41,34 @@ function listTexts(string $root): array
     return $texts;
 }
 
-$textRoot = APP_ROOT . '/data/speedreed/texts';
-$texts = listTexts($textRoot);
+$password = (string) (getenv('SPEEDREED_PASSWORD') ?: '');
+$shelf = $password !== '' && isset($_GET['shelf']);
+$unlocked = false;
+$error = '';
+
+if ($shelf) {
+    // A year-long cookie proves this device has typed the password; changing the password revokes them all.
+    $proof = hash_hmac('sha256', $password, app_secret());
+    $unlocked = is_string($_COOKIE['sr_shelf'] ?? null) && hash_equals($proof, $_COOKIE['sr_shelf']);
+    header('Cache-Control: no-store');
+
+    if (!$unlocked && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!rate_limit('speedreed-shelf', 10, 900) || !rate_limit('speedreed-shelf-all', 200, 3600, true)) {
+            $error = 'Too many tries. Wait a few minutes.';
+        } elseif (is_string($_POST['password'] ?? null) && hash_equals($password, $_POST['password'])) {
+            setcookie('sr_shelf', $proof, ['expires' => time() + 31_536_000, 'path' => '/projects/speedreed/',
+                'secure' => is_https(), 'httponly' => true, 'samesite' => 'Lax']);
+            redirect('/projects/speedreed/?shelf');
+        } else {
+            $error = 'Wrong password.';
+        }
+    }
+}
+
+// The shelf shows only the private books, and nothing at all until the password has been given.
+$textRoot = $shelf ? ($unlocked ? data_dir('speedreed') : null) : APP_ROOT . '/data/speedreed/texts';
+$texts = $textRoot === null ? [] : listTexts($textRoot);
+$bookLink = $shelf ? '?shelf&file=' : '?file=';
 
 $requested = $_GET['file'] ?? null;
 $library = $requested === null || $requested === '';
@@ -60,6 +90,9 @@ if (!$library) {
     if ($book !== null) {
         $raw = file_get_contents("$textRoot/{$book[0]}/{$book[1]}", false, null, 0, MAX_BYTES);
         if ($raw !== false) {
+            if (!mb_check_encoding($raw, 'UTF-8')) {
+                $raw = mb_convert_encoding($raw, 'UTF-8', 'Windows-1252');   // older .txt files
+            }
             $bookText = str_replace(["\r\n", "\r"], "\n", $raw);
         }
     }
@@ -83,17 +116,30 @@ page_start([
     </div>
 
     <div id="main">
-<?php if ($library): ?>
+<?php if ($shelf && !$unlocked): ?>
+        <form method='post' action='?shelf' class='shelf-form'>
+            <label>Password <input type='password' name='password' autocomplete='current-password' required></label>
+            <button type='submit'>open</button>
+<?php if ($error !== ''): ?>
+            <p class='shelf-error'><?= e($error) ?></p>
+<?php endif; ?>
+        </form>
+<?php elseif ($library): ?>
         <div id='library'>
 <?php foreach ($texts as $folder => $files): ?>
             <div class='author'><h3><?= e(str_replace('_', ' ', $folder)) ?></h3>
 <?php foreach ($files as $file): ?>
-                <p><a href='?file=<?= e(rawurlencode("$folder:$file")) ?>'><?= e(ucwords(str_replace('_', ' ', substr($file, 0, -4)))) ?></a></p>
+                <p><a href='<?= $bookLink ?><?= e(rawurlencode("$folder:$file")) ?>'><?= e(ucwords(str_replace('_', ' ', substr($file, 0, -4)))) ?></a></p>
 <?php endforeach; ?>
             </div>
 <?php endforeach; ?>
         </div>
+<?php if (!$shelf): ?>
         <p class="note">Only public-domain books (from Project Gutenberg) are on the shelf here; the other books from the original library are left out for copyright reasons.</p>
+<?php if ($password !== ''): ?>
+        <p class="note"><a href="?shelf">my shelf</a></p>
+<?php endif; ?>
+<?php endif; ?>
 <?php elseif ($bookText !== null): ?>
         <div id='controls' hidden>
             <button type='button' id='sr-back'>&larr; back</button>

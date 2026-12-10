@@ -117,3 +117,8 @@ p.word {
         border-radius: 4px;
     }
 }
+
+/* jsanker.com: the password box for the owner's private shelf */
+.shelf-form { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 4vw 30px; font-size: .8em; }
+.shelf-form input, .shelf-form button { font: inherit; max-width: 90vw; }
+.shelf-error { color: #a00; margin: 0; }
