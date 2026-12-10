@@ -1,5 +1,5 @@
 /* Home page — Conway's Game of Life on a toroidal grid, seeded from /api/pattern.php.
-   The world is bigger than the default view: zoom out (or "fit all") to see all of it.
+   The world is bigger than the default view: zoom out (the − button, pinch, or Ctrl/⌘ + scroll) to see more of it.
    Plain script, no dependencies. parseRLE() is exported for Node tests. */
 (function () {
   'use strict';
@@ -233,13 +233,11 @@
   var canvas = document.getElementById('life-canvas');
   var statusEl = document.getElementById('life-status');
   var playBtn = document.getElementById('life-play');
-  var stepBtn = document.getElementById('life-step');
   var randomBtn = document.getElementById('life-random');
   var clearBtn = document.getElementById('life-clear');
   var speedEl = document.getElementById('life-speed');
   var zoomInBtn = document.getElementById('life-zoom-in');
   var zoomOutBtn = document.getElementById('life-zoom-out');
-  var fitBtn = document.getElementById('life-fit');
   var modeBtn = document.getElementById('life-mode');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
@@ -482,7 +480,6 @@
   });
 
   playBtn.addEventListener('click', function () { setPaused(!paused); });
-  stepBtn.addEventListener('click', function () { setPaused(true); step(); draw(); });
   randomBtn.addEventListener('click', function () { loadRandom(0); });
   clearBtn.addEventListener('click', function () {
     loadToken++;               // cancel any pattern still loading
@@ -494,7 +491,6 @@
 
   zoomInBtn.addEventListener('click', function () { zoomAt(1.5); });
   zoomOutBtn.addEventListener('click', function () { zoomAt(1 / 1.5); });
-  fitBtn.addEventListener('click', function () { viewCols = maxView(); cx = COLS / 2; cy = ROWS / 2; draw(); });
 
   // What a one-finger/mouse drag does. Touch screens start in 'scroll' so a swipe over the grid still
   // scrolls the page (a tap toggles a cell); 'draw' and 'move' take over the touch for drawing / panning.

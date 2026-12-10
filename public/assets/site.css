@@ -98,13 +98,20 @@ ul.plain li { margin: .5em 0; }
 .fidget { width: 100px; height: 100px; flex: none; color: var(--fg); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .fidget:active { cursor: grabbing; }
 
+/* Comes after .hero in the page; the negative margin lifts it back up level with the spinner (100px + .5rem). */
 .portrait {
   float: right;
   width: 9rem;
   height: 9rem;
-  margin: .4rem 0 .5rem 1rem;
+  margin: calc(-100px - .5rem) 0 .5rem 1rem;
   object-fit: cover;
   border-radius: 2px;
+}
+
+/* Phones: no room for spinner, name and portrait in one row, so the portrait sits beside the first paragraph. */
+@media (max-width: 500px) {
+  .hero h1 { white-space: nowrap; }
+  .portrait { width: min(9rem, 34vw); height: min(9rem, 34vw); margin-top: .4rem; }
 }
 
 .note {

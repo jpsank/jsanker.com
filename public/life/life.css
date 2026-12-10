@@ -1,10 +1,12 @@
 /* home page — canvas, status line and text-link controls. Colours come from site.css variables. */
 
+.life-title { margin: 1.5rem 0 .4rem; }
+
 #life-canvas {
   display: block;
   width: 100%;
   height: auto;
-  margin: 1rem 0 .5rem;
+  margin: 0;
   border: 1px solid var(--rule);
   background: var(--accent-bg);
   image-rendering: pixelated;
@@ -13,6 +15,24 @@
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Map-style zoom buttons in the grid's corner. */
+.life-view { position: relative; margin: 0 0 .5rem; }
+.life-zoom { position: absolute; right: .5rem; bottom: .5rem; display: flex; flex-direction: column; gap: .25rem; }
+.life-zoom button {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  cursor: pointer;
+  touch-action: manipulation;   /* quick repeat taps zoom the grid, not the page */
+}
+.life-zoom button:hover { border-color: var(--muted); }
 
 .life-status { margin: 0 0 .5rem; min-height: 1.5em; }
 
