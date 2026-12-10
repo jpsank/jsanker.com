@@ -2,20 +2,22 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../src/layout.php';
 
-// file => caption (captions carried over from the old carousel)
+// name => caption (captions carried over from the old carousel). Each photo is img/photos/<name>.webp (up to 1400px
+// wide) plus <name>-700.webp for small screens, saved without the camera's metadata, which includes GPS:
+//   cwebp -q 78 -metadata icc -resize 1400 0 photo.jpg -o name.webp      (1200 for portrait; then 700 for -700)
 $photos = [
-    'lake.jpeg'      => 'Lake Fayetteville, Arkansas',
-    'cat.jpeg'       => 'Johnson, Arkansas',
-    'blessings.jpeg' => 'Johnson, Arkansas',
-    'doorway.jpeg'   => 'Johnson, Arkansas',
-    'car.jpeg'       => 'Fayetteville, Arkansas',
-    'deer.jpeg'      => 'Fayetteville, Arkansas',
-    'fence1.jpeg'    => 'Fayetteville, Arkansas',
-    'log.jpeg'       => 'Lake Fayetteville, Arkansas',
-    'fence2.jpeg'    => 'Fayetteville, Arkansas',
-    'twilight.jpeg'  => 'Fayetteville, Arkansas',
-    'hha.jpeg'       => 'Haas Hall Academy, Fayetteville, Arkansas',
-    'IMG_8387.jpg'   => 'Northwest Arkansas',
+    'lake'      => 'Lake Fayetteville, Arkansas',
+    'cat'       => 'Johnson, Arkansas',
+    'blessings' => 'Johnson, Arkansas',
+    'doorway'   => 'Johnson, Arkansas',
+    'car'       => 'Fayetteville, Arkansas',
+    'deer'      => 'Fayetteville, Arkansas',
+    'fence1'    => 'Fayetteville, Arkansas',
+    'log'       => 'Lake Fayetteville, Arkansas',
+    'fence2'    => 'Fayetteville, Arkansas',
+    'twilight'  => 'Fayetteville, Arkansas',
+    'hha'       => 'Haas Hall Academy, Fayetteville, Arkansas',
+    'IMG_8387'   => 'Northwest Arkansas',
 ];
 
 page_start([
@@ -25,10 +27,14 @@ page_start([
 ]);
 ?>
 <h1>Photos</h1>
-<?php foreach ($photos as $file => $caption): ?>
+<?php $first = true; foreach ($photos as $name => $caption):
+    [$w, $h] = getimagesize(__DIR__ . '/../img/photos/' . $name . '.webp'); ?>
 <figure>
-  <img src="/img/photos/<?= e($file) ?>" alt="<?= e($caption) ?>" loading="lazy">
+  <?php // width and height reserve each photo's space, so "lazy" can hold back the ones further down ?>
+  <img src="/img/photos/<?= e($name) ?>.webp" srcset="/img/photos/<?= e($name) ?>-700.webp 700w, /img/photos/<?= e($name) ?>.webp <?= $w ?>w"
+       sizes="(min-width: 42rem) 600px, calc(100vw - 3rem)" width="<?= $w ?>" height="<?= $h ?>" alt="<?= e($caption) ?>"
+       <?= $first ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"' ?>>
   <figcaption><?= e($caption) ?></figcaption>
 </figure>
-<?php endforeach;
+<?php $first = false; endforeach;
 page_end();
