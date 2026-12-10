@@ -25,7 +25,8 @@ engineering, artificial intelligence, and computational biology. Check out my <a
 <a href="https://nn.cs.utexas.edu/downloads/papers/stanley.ec02.pdf">neural networks and evolutionary algorithms</a>.</p>
 
 <div class="life">
-  <p class="life-title"><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">Conway's Game of Life</a>:</p>
+  <p class="life-title">In <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">Conway's Game of Life</a>,
+    complex systems can emerge from simple rules:</p>
   <div class="life-view">
     <canvas id="life-canvas" width="160" height="100" role="img"
             aria-label="Conway's Game of Life. Click or drag to toggle cells."></canvas>
