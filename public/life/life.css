@@ -1,4 +1,4 @@
-/* home page — canvas, status line and text-link controls. Colours come from site.css variables. */
+/* home page — canvas, status line and controls. Colours come from site.css variables. */
 
 #life-canvas {
   display: block;
@@ -38,21 +38,31 @@
   display: flex;
   flex-flow: row wrap;
   align-items: center;
-  gap: .25rem 1.25rem;
+  gap: .5rem;
   margin: 0;
 }
 
 .life-controls button {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--link);
-  text-decoration: underline;
+  min-height: 2.25rem;
+  padding: .3rem .75rem;
+  color: var(--fg);
+  background: var(--accent-bg);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
   cursor: pointer;
+  touch-action: manipulation;
 }
-.life-controls button:hover { border: 0; }
+.life-controls button:hover { border-color: var(--muted); }
+#life-play { min-width: 4.5rem; }   /* so "play" and "pause" don't shift the buttons after it */
 
-.life-speed { display: inline-flex; align-items: center; gap: .5rem; }
+/* What dragging does: every choice in view, the current one filled in. */
+.life-mode { display: inline-flex; align-items: center; gap: .4rem; }
+.segments { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.segments button { border: 0; border-radius: 0; background: transparent; outline-offset: -3px; }
+.segments button[hidden] { display: none; }
+.segments button[aria-pressed="true"] { color: var(--bg); background: var(--fg); }
+
+.life-speed { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.25rem; }
 .life-controls label { display: inline; margin: 0; color: var(--muted); font-size: inherit; }
 .life-controls input[type="range"] {
   width: 8rem;

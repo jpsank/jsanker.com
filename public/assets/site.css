@@ -75,6 +75,7 @@ header.site nav { display: flex; gap: 1.25rem; }
 
 .crumbs { margin: .75rem 0 0; color: var(--muted); font-size: .92rem; }
 
+footer.site a.plain { color: var(--fg); text-decoration: none; }
 .icon { width: .95em; height: .95em; vertical-align: -.1em; margin-right: .3em; fill: currentColor; }
 .nowrap { white-space: nowrap; }
 /* An icon that is the whole link: padded for an easier tap, without moving the text around it. */

@@ -44,7 +44,14 @@ complex systems emerge from simple rules:</p>
     <button type="button" id="life-play">pause</button>
     <button type="button" id="life-random">new pattern</button>
     <button type="button" id="life-clear">clear</button>
-    <button type="button" id="life-mode">drag: draw</button>
+    <span class="life-mode" role="group" aria-label="What dragging on the grid does">
+      <span class="muted">drag to</span>
+      <span class="segments">
+        <button type="button" data-mode="scroll" hidden>scroll</button>
+        <button type="button" data-mode="draw">draw</button>
+        <button type="button" data-mode="move">move</button>
+      </span>
+    </span>
     <span class="life-speed">
       <label for="life-speed">speed</label>
       <input type="range" id="life-speed" min="1" max="60" value="15">
@@ -53,7 +60,9 @@ complex systems emerge from simple rules:</p>
 </div>
 
 <h2>Colophon</h2>
-<p class="muted small">This site and most of the projects listed have been hosted on a Raspberry Pi 4B since November 2026.
+<p>This site and most of the projects listed have been hosted on a Raspberry Pi 4B since November 2026.
 Previously, the PHP and Flask projects were hosted at puffyboa.xyz on an older Pi starting in 2018, and the React
 site was hosted in the cloud from 2022 on. In 2026 I used AI to port both sites into this one.</p>
+<p>AI was used in the creation of this site. The design was loosely inspired by
+<a href="https://lkellar.org">lkellar.org</a>.</p>
 <?php page_end();

@@ -238,7 +238,6 @@
   var speedEl = document.getElementById('life-speed');
   var zoomInBtn = document.getElementById('life-zoom-in');
   var zoomOutBtn = document.getElementById('life-zoom-out');
-  var modeBtn = document.getElementById('life-mode');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
 
@@ -495,16 +494,16 @@
   // What a one-finger/mouse drag does. Touch screens start in 'scroll' so a swipe over the grid still
   // scrolls the page (a tap toggles a cell); 'draw' and 'move' take over the touch for drawing / panning.
   var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  var MODES = coarse ? ['scroll', 'draw', 'move'] : ['draw', 'move'];
-  var mode = MODES[0];
+  var mode = coarse ? 'scroll' : 'draw';
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll('.life-mode [data-mode]'));
   function applyMode() {
-    modeBtn.textContent = 'drag: ' + mode;
+    modeBtns.forEach(function (btn) { btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)); });
     canvas.classList.toggle('moving', mode === 'move');
     canvas.classList.toggle('scrolls', mode === 'scroll');
   }
-  modeBtn.addEventListener('click', function () {
-    mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
-    applyMode();
+  modeBtns.forEach(function (btn) {
+    if (btn.dataset.mode === 'scroll') btn.hidden = !coarse;   // only touch screens need it
+    btn.addEventListener('click', function () { mode = btn.dataset.mode; applyMode(); });
   });
   applyMode();
 
