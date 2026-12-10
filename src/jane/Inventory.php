@@ -15,28 +15,73 @@ use RuntimeException;
  * Only whitelisted columns ever leave this class. What she paid, mark-downs, sale prices and notes stay in
  * the sheet: items() builds each public item field by field instead of passing rows through.
  *
- * The sheet is fetched at most once a minute and cached in the data volume. If Google can't be reached,
- * the last good copy is served, so the store stays up.
+ * The sheet is fetched at most once a minute and cached in the data volume. Visitors never wait for that: they get the
+ * saved copy at once and it is brought up to date after their page has been sent. If Google can't be reached, the last
+ * good copy keeps being served, so the store stays up.
  */
 final class Inventory
 {
     private const TAB = 'Data';
     private const TTL = 60;
+    /** All of one page's requests to Google share this, under PHP's 10-second limit (a normal refresh takes 2-4 s). */
+    private const GOOGLE_SECONDS = 7;
+    private static ?float $deadline = null;
     private const SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/drive.readonly';
 
-    /** @return array{items: list<array<string, mixed>>, fetched_at: int, stale: bool} */
-    public static function load(): array
+    /**
+     * @param bool $wait fetch before answering if the saved copy has expired (for her tools, which need today's sheet)
+     * @return array{items: list<array<string, mixed>>, fetched_at: int, stale: bool}
+     */
+    public static function load(bool $wait = false): array
     {
         $file = data_dir('jane') . '/inventory.json';
-        $cached = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
-        if (is_array($cached) && time() - (int) $cached['fetched_at'] < self::TTL) {
-            return $cached + ['stale' => false];
+        $cached = self::cached($file);
+        if ($cached !== null) {
+            if (time() - (int) $cached['fetched_at'] < self::TTL) {
+                return $cached + ['stale' => false];
+            }
+            if (!$wait && function_exists('frankenphp_finish_request')) {
+                self::refreshAfterResponse($file);
+                return $cached + ['stale' => true];
+            }
         }
+        return self::refresh($file);
+    }
 
+    private static function cached(string $file): ?array
+    {
+        $cached = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        return is_array($cached) ? $cached : null;
+    }
+
+    private static function refreshAfterResponse(string $file): void
+    {
+        static $queued = false;
+        if ($queued) {
+            return;
+        }
+        $queued = true;
+        register_shutdown_function(static function () use ($file): void {
+            frankenphp_finish_request(); // the visitor has their page; nothing from here on keeps them waiting
+            ignore_user_abort(true);
+            set_time_limit(15);
+            self::$deadline = null;
+            try {
+                self::refresh($file);
+            } catch (\Throwable $t) {
+                error_log('Jane inventory: ' . $t->getMessage());
+            }
+        });
+    }
+
+    /** @return array{items: list<array<string, mixed>>, fetched_at: int, stale: bool} */
+    private static function refresh(string $file): array
+    {
         // One request refreshes; anyone arriving meanwhile gets the previous copy.
         $lock = fopen($file . '.lock', 'c');
         if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
-            if (is_array($cached)) {
+            $cached = self::cached($file);
+            if ($cached !== null) {
                 return $cached + ['stale' => false];
             }
             if ($lock !== false) {
@@ -44,13 +89,17 @@ final class Inventory
             }
         }
         try {
+            $cached = self::cached($file);
+            if ($cached !== null && time() - (int) $cached['fetched_at'] < self::TTL) {
+                return $cached + ['stale' => false]; // someone else just did it
+            }
             $fresh = ['items' => self::items(self::fetchRows()), 'fetched_at' => time()];
             file_put_contents($file . '.tmp', json_encode($fresh, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             rename($file . '.tmp', $file);
             return $fresh + ['stale' => false];
         } catch (\Throwable $t) {
             error_log('Jane inventory: ' . $t->getMessage());
-            if (is_array($cached)) {
+            if (isset($cached)) {
                 return $cached + ['stale' => true];
             }
             throw $t;
@@ -177,13 +226,25 @@ final class Inventory
         return (string) $res['access_token'];
     }
 
+    /** What is left of this page's allowance for Google. Running out is an ordinary error, so saved copies get used. */
+    public static function timeLeftMs(): int
+    {
+        self::$deadline ??= microtime(true) + self::GOOGLE_SECONDS;
+        $ms = (int) ((self::$deadline - microtime(true)) * 1000);
+        if ($ms < 100) {
+            throw new RuntimeException('Google is taking too long');
+        }
+        return $ms;
+    }
+
     /** @return array<string, mixed> */
     public static function http(string $url, array $headers, ?string $post = null): array
     {
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 10,
+            CURLOPT_TIMEOUT_MS     => self::timeLeftMs(),
+            CURLOPT_NOSIGNAL       => true,
             CURLOPT_HTTPHEADER     => $headers,
         ]);
         if ($post !== null) {

@@ -10,6 +10,7 @@
   const updated = document.getElementById('updated');
   const form = document.querySelector('form.controls');
   const REFRESH_MS = 60_000;
+  const CATCH_UP_MS = 6_000;
 
   function apply() {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -43,7 +44,8 @@
     updated.textContent = mins < 1 ? '· updated just now' : `· updated ${mins} min ago`;
   }
 
-  async function refresh() {
+  // `again`: if what came back was an old copy, the server is fetching a new one, so look once more shortly.
+  async function refresh(again) {
     if (document.hidden) return;
     try {
       const res = await fetch('cards.php', { cache: 'no-store' });
@@ -55,6 +57,7 @@
         apply();
       }
       updated.dataset.updated = data.updated;
+      if (data.stale && again) setTimeout(() => refresh(false), CATCH_UP_MS);
     } catch { /* offline: keep what's shown */ }
     showUpdated(+updated.dataset.updated);
   }
@@ -125,8 +128,9 @@
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', apply);
   form.addEventListener('change', apply);
-  document.addEventListener('visibilitychange', refresh);
-  setInterval(refresh, REFRESH_MS);
+  document.addEventListener('visibilitychange', () => refresh(true));
+  setInterval(() => refresh(true), REFRESH_MS);
+  if (Date.now() / 1000 - updated.dataset.updated > 60) setTimeout(() => refresh(false), CATCH_UP_MS);
   showUpdated(+updated.dataset.updated);
   apply();
 })();

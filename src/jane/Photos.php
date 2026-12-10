@@ -174,7 +174,7 @@ final class Photos
         $url = preg_replace('/=s\d+$/', '', (string) $meta['thumbnailLink']) . '=s' . $size;
         foreach ([[], $auth] as $headers) {
             $ch = curl_init($url);
-            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT_MS => Inventory::timeLeftMs(),
                 CURLOPT_FOLLOWLOCATION => true, CURLOPT_HTTPHEADER => $headers]);
             $bytes = curl_exec($ch);
             $type = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);

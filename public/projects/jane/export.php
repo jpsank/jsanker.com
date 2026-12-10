@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../../src/jane/store.php';
  * but not yet listed (Listed? = N). Facebook takes up to 50 listings per file, so ?part=2, 3... has the rest.
  * The page that offers it is links.php.
  */
-$plan = Jane\Export::plan(Jane\Inventory::load()['items']);
+$plan = Jane\Export::plan(Jane\Inventory::load(wait: true)['items']);
 $parts = max(1, (int) ceil(count($plan['rows']) / Jane\Export::PER_FILE));
 $part = int_param($_GET['part'] ?? 1, $parts) ?? 1;
 if (!$plan['rows']) {

@@ -41,7 +41,7 @@ $origin = (is_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'j
 $code = str_replace('__ORIGIN__', $origin, (string) file_get_contents(__DIR__ . '/bookmarklet.js'));
 $bookmarklet = 'javascript:' . rawurlencode($code);
 $receiving = isset($_GET['receive']);
-$plan = Jane\Export::plan(Jane\Inventory::load()['items']);
+$plan = Jane\Export::plan(Jane\Inventory::load(wait: true)['items']);
 $parts = (int) ceil(count($plan['rows']) / Jane\Export::PER_FILE);
 
 send_security_headers();
