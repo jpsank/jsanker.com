@@ -7,6 +7,8 @@ div.logo {
 }
 div.logo img {
   height: 100%;
+  max-width: 100%;   /* on narrow phones, shrink rather than push the page sideways */
+  object-fit: contain;
 }
 
 
