@@ -40,6 +40,10 @@
 	}
 	respond @dotfiles 404
 
+	# Jane's store moved to its own site; old links to it land there.
+	@jane path /projects/jane /projects/jane/*
+	redir @jane https://nwaluxuryresale.com/ 301
+
 	# OpenChat is a Flask app served by gunicorn inside this same container (see docker/start.sh).
 	# Its own pages set a strict CSP; the app sees the /openchat prefix as SCRIPT_NAME.
 	redir /openchat /openchat/ 308
